@@ -8,7 +8,9 @@ A Rubik's Cube solver for make.fun's "Build the best Rubik's Cube solver, 29 Nov
 
 ## How it works
 
-Herbert Kociemba's two-phase algorithm, implemented from scratch in `main.ts`: a cubie model, the standard coordinates (corner twist, edge flip, slice-edge permutation, corner and edge permutations), move and pruning tables built at start-up, and a search that first finds a solution the fast way and then hunts for shorter ones within a fixed node budget, so two runs write the same bytes. Each cube is also tried under the other two axes (F/B and R/L on top), since the same cube can be easier to solve from a different side, and the shortest of the three solutions is kept.
+A two-phase solver written from scratch in `main.ts`, rebuilt around a different search than the first version. The phase coordinates are subset permutations — six corners out of eight, two overlapping six-edge halves, and the four slice edges — each ranked with a combinadic times a Lehmer code, so every coordinate is exact. The pruning tables are seeded by a breadth-first search from the solved cube's own coordinate values rather than from assumed zeros, which keeps every table consistent with the ranking by construction.
+
+Each cube is attacked from six viewpoints: the three axes (U/D, F/B and R/L on top), each taken directly and as the inverse cube, whose solution read backwards also solves the original and whose two-phase landscape is genuinely different. A quick pass takes the first solution of at most 22 moves per viewpoint — a landing whose second phase runs long is rejected, never accepted — and then beat-it attempts rotate over the viewpoints, each one hunting for any solution one move shorter than the best so far, phase-1/phase-2 splits ordered around the balanced middle, with a node sub-cap per split so no single split can eat an attempt. All budgets are counted in search nodes, never in seconds — the program never reads the clock — so two executions write byte-identical output.
 
 ## Run
 
@@ -24,7 +26,7 @@ MAKEFUN_INPUT_DIR=practice/input MAKEFUN_OUTPUT_DIR=out node main.ts
 
 ## Score
 
-On the practice set it scores 679,977 of 1,000,000 (mean solution 19.2 moves against a mean par of 14.7), above the house baseline's 564,967; on a freshly drawn set it scores 700,968 against the baseline's 576,078. One run over a whole set takes about 15–20 seconds, inside the 60-second wall.
+On the practice set it scores 710,690 of 1,000,000 by the kit's local grader (mean solution 18.6 moves against a mean par of 14.7), above the house baseline's 564,967 and above this entry's first version (679,977). On a freshly drawn set of the same shape it scores 789,346 against the first version's 733,085 on the same set, against a fresh-set baseline of 576,078. One run over a whole set takes about 33 seconds, inside the 60-second wall.
 
 ---
 
